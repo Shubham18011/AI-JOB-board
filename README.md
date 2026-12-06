@@ -1,0 +1,152 @@
+# Tech Job Market Intelligence & Salary Predictor
+
+A reproducible data science portfolio project for exploring technology hiring
+trends and estimating annual salary from job-posting attributes. The project is
+designed to use a real-world postings dataset with job title, location, work
+mode, experience, skills or description text, and disclosed salary.
+
+> **Project status:** The initial scaffold and preprocessing helpers are in
+> place. The dataset, EDA notebook, skill extraction, trained models, SHAP
+> explanations, and Streamlit app are planned next. No model results are
+> reported until those components have been implemented and evaluated.
+
+## Project goals
+
+- Identify skills and role patterns that appear in technology job postings.
+- Compare an interpretable linear salary baseline with an XGBoost regressor.
+- Evaluate models with RMSE, MAE, and R² using cross-validation and a held-out
+  test set.
+- Explain model predictions using SHAP, and explore market patterns in an
+  interactive Streamlit application.
+- Keep data preparation and model fitting reproducible and free from
+  train/test leakage.
+
+## Repository layout
+
+```text
+data/
+  raw/                 # Local source data; ignored by Git except sample_jobs.csv
+  processed/           # Generated cleaned data; ignored by Git
+notebooks/
+  01_eda_and_skill_trends.ipynb  # Planned
+src/
+  preprocess.py        # Available: text and salary preprocessing helpers
+  skill_extractor.py   # Planned
+  train.py             # Planned
+  explain.py           # Planned
+app.py                 # Planned
+models/                # Generated model artifacts; ignored by Git
+images/                # Exported plots for project documentation
+requirements.txt
+README.md
+```
+
+## Data
+
+Choose a public tech job-postings dataset and download it yourself. Save the
+original CSV under `data/raw/`, for example:
+
+```text
+data/raw/tech_job_postings.csv
+```
+
+Check the source's license and usage terms before using or redistributing it.
+Raw data is excluded from Git to avoid committing large or restricted datasets;
+only an intentionally small `data/raw/sample_jobs.csv` may be tracked.
+
+The planned workflow expects fields representing:
+
+| Information | Example column name |
+| --- | --- |
+| Job title | `job_title` |
+| Location or city | `location` |
+| Work arrangement | `work_mode` |
+| Experience level | `experience_level` |
+| Skills or job description | `skills`, `description` |
+| Disclosed salary | `salary` |
+
+Rename or map the source's actual column names as needed. Keep salary values in
+a consistent currency; this project does not perform foreign-exchange
+conversion.
+
+## Setup
+
+Python 3.10 or newer is required. From the repository root in Windows
+PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+If the Python launcher is unavailable but `python` is on PATH, use
+`python -m venv .venv` instead. You can run commands with the virtual
+environment's interpreter directly; activation is optional.
+
+## Available preprocessing helpers
+
+[`src/preprocess.py`](src/preprocess.py) currently provides:
+
+- `clean_text(value)`: decodes HTML entities, removes HTML tags, normalizes
+  Unicode and whitespace, and lowercases text.
+- `parse_salary_midpoint(value)`: parses a salary or two-endpoint range into an
+  annualized numeric midpoint. LPA/lakh and crore amounts are treated as INR;
+  explicit monthly amounts are annualized. Unqualified values are assumed to
+  already be annual and remain in the source currency.
+- `filter_salary_outliers(data, salary_column, lower_quantile=0.01,
+  upper_quantile=0.99)`: drops missing/non-numeric salaries and returns rows
+  within the requested quantile bounds.
+
+Example:
+
+```python
+import pandas as pd
+
+from src.preprocess import clean_text, filter_salary_outliers, parse_salary_midpoint
+
+jobs = pd.read_csv("data/raw/tech_job_postings.csv")
+jobs["salary_annual"] = jobs["salary"].map(parse_salary_midpoint)
+
+for column in ("job_title", "location", "work_mode", "experience_level", "skills", "description"):
+    if column in jobs.columns:
+        jobs[column] = jobs[column].map(clean_text)
+
+jobs = filter_salary_outliers(jobs, "salary_annual")
+jobs.to_csv("data/processed/jobs_clean.csv", index=False)
+```
+
+Run the helpers from the project root. For a quick installation check:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from src.preprocess import clean_text, parse_salary_midpoint; print(clean_text('<b>Python</b>')); print(parse_salary_midpoint('₹8-12 LPA'))"
+```
+
+## Planned modeling and app workflow
+
+1. **EDA and skill trends:** inspect data quality, salary distributions, roles,
+   cities, work modes, experience levels, and frequently requested skills.
+2. **Skill extraction:** combine curated NLP/regex matching with TF-IDF features
+   from posting text.
+3. **Salary prediction:** split the data before fitting preprocessing. Fit
+   imputation, scaling, categorical encoders, and text vectorizers only inside
+   scikit-learn Pipelines and a `ColumnTransformer`. Compare a Ridge/linear
+   baseline with XGBoost using five-fold cross-validation and a separate test
+   set; record RMSE, MAE, and R².
+4. **Role archetypes:** use K-Means to group similar role profiles and describe
+   the resulting clusters.
+5. **Interpretability and exploration:** use SHAP TreeExplainer for global and
+   individual salary drivers. The planned Streamlit app will include a Salary
+   Predictor tab and a Market Explorer tab with interactive Plotly charts.
+
+All planned training and evaluation steps will use a fixed `random_state=42`.
+Model scores and interpretation should only be added after training on a
+documented dataset and validating the results.
+
+## Responsible use
+
+Salary estimates are exploratory estimates based on the selected dataset, its
+coverage, and disclosed compensation. They are not compensation guarantees or
+employment advice. Job-posting data can be incomplete, biased, duplicated, or
+out of date; document filtering choices and limitations when presenting
+results.

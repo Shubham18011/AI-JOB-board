@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Notebook and tooling caches
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data: keep only an intentionally small example CSV in raw/
+data/raw/*
+!data/raw/sample_jobs.csv
+data/processed/*
+!data/processed/.gitkeep
+
+# Generated model artifacts
+models/*.joblib
+!models/.gitkeep
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
