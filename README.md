@@ -5,16 +5,16 @@ trends and estimating annual salary from job-posting attributes. The project is
 designed to use a real-world postings dataset with job title, location, work
 mode, experience, skills or description text, and disclosed salary.
 
-> **Project status:** The initial scaffold and preprocessing helpers are in
-> place. The dataset, EDA notebook, skill extraction, trained models, SHAP
-> explanations, and Streamlit app are planned next. No model results are
+> **Project status:** The initial scaffold, preprocessing helpers, and skill
+> extraction module are in place. The dataset, EDA notebook, trained models,
+> SHAP explanations, and Streamlit app are planned next. No model results are
 > reported until those components have been implemented and evaluated.
 
 ## Project goals
 
 - Identify skills and role patterns that appear in technology job postings.
 - Compare an interpretable linear salary baseline with an XGBoost regressor.
-- Evaluate models with RMSE, MAE, and R² using cross-validation and a held-out
+- Evaluate models with RMSE, MAE, and R-squared using cross-validation and a held-out
   test set.
 - Explain model predictions using SHAP, and explore market patterns in an
   interactive Streamlit application.
@@ -31,7 +31,7 @@ notebooks/
   01_eda_and_skill_trends.ipynb  # Planned
 src/
   preprocess.py        # Available: text and salary preprocessing helpers
-  skill_extractor.py   # Planned
+  skill_extractor.py   # Available: curated regex and TF-IDF skill extraction
   train.py             # Planned
   explain.py           # Planned
 app.py                 # Planned
@@ -116,10 +116,51 @@ jobs = filter_salary_outliers(jobs, "salary_annual")
 jobs.to_csv("data/processed/jobs_clean.csv", index=False)
 ```
 
+## Available skill extraction helpers
+
+[`src/skill_extractor.py`](src/skill_extractor.py) combines curated regular
+expression matching with TF-IDF ranking:
+
+- `extract_skills(text)` finds canonical skills and common aliases such as
+  `k8s`/Kubernetes and `sklearn`/scikit-learn.
+- `skills_to_frame(texts)` creates a boolean feature table for a collection of
+  job descriptions or skills fields.
+- `make_tfidf_vectorizer()` creates a configurable scikit-learn TF-IDF
+  vectorizer.
+- `extract_tfidf_terms(texts, vectorizer)` ranks learned terms per posting;
+  `extract_tfidf_skills(...)` ranks recognized skill terms.
+
+To prevent vocabulary leakage, split the data first and fit TF-IDF only on the
+training text. Transform validation/test text with that already-fitted
+vectorizer. When building the model pipeline, fit TF-IDF inside the training
+pipeline rather than fitting it on the complete dataset.
+
+```python
+from src.skill_extractor import (
+    extract_skills,
+    extract_tfidf_skills,
+    make_tfidf_vectorizer,
+    skills_to_frame,
+)
+
+print(extract_skills("Python, AWS, and Kubernetes experience required"))
+skill_features = skills_to_frame(jobs["description"].fillna(""))
+
+# After splitting: fit only on training documents, then transform held-out data.
+vectorizer = make_tfidf_vectorizer()
+vectorizer.fit(train_jobs["description"].fillna(""))
+train_skill_terms = extract_tfidf_skills(
+    train_jobs["description"].fillna(""), vectorizer
+)
+test_skill_terms = extract_tfidf_skills(
+    test_jobs["description"].fillna(""), vectorizer
+)
+```
+
 Run the helpers from the project root. For a quick installation check:
 
 ```powershell
-.\.venv\Scripts\python.exe -c "from src.preprocess import clean_text, parse_salary_midpoint; print(clean_text('<b>Python</b>')); print(parse_salary_midpoint('₹8-12 LPA'))"
+.\.venv\Scripts\python.exe -c "from src.preprocess import clean_text, parse_salary_midpoint; print(clean_text('<b>Python</b>')); print(parse_salary_midpoint('8-12 LPA'))"
 ```
 
 ## Planned modeling and app workflow
