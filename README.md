@@ -43,31 +43,32 @@ README.md
 
 ## Data
 
-Choose a public tech job-postings dataset and download it yourself. Save the
-original CSV under `data/raw/`, for example:
+The working dataset is the
+[Indian Tech Job Market 2026 | 23K+ Records](https://www.kaggle.com/datasets/shree0910/india-tech-job-market-2026-23k-records)
+dataset by **Shreyash Gade**. Its CSV is downloaded locally to
+`data/raw/indian_tech_jobs_2026.csv` and is intentionally ignored by Git.
 
-```text
-data/raw/tech_job_postings.csv
-```
+The Kaggle listing specifies **CC BY-SA 4.0**. Attribute the creator and dataset
+when sharing analyses or adaptations, include the license, and follow its
+share-alike terms. The listing describes 23,201 Naukri.com postings across
+Indian technology roles and reports a scrape date of **June 10, 2025**; despite
+the dataset title, it is not a live 2026 job-market feed.
 
-Check the source's license and usage terms before using or redistributing it.
-Raw data is excluded from Git to avoid committing large or restricted datasets;
-only an intentionally small `data/raw/sample_jobs.csv` may be tracked.
+The downloaded file contains 23,201 rows and 32 columns, including
+`job_title`, `location`, `primary_city`, `work_mode`, `experience_tier`,
+`skills_required`, `job_description`, `salary_disclosed`, and
+`salary_midpoint_lpa`. In the inspected copy, 2,768 rows are flagged as salary
+disclosed, but two of those have a zero midpoint. Salary modeling should
+therefore use only rows where `salary_disclosed` is true and
+`salary_midpoint_lpa` is greater than zero, leaving 2,766 usable target rows.
+Salary is reported in **Indian lakh per annum (LPA)**; do not combine it with
+salary data in another currency or unit without a documented conversion.
 
-The planned workflow expects fields representing:
-
-| Information | Example column name |
-| --- | --- |
-| Job title | `job_title` |
-| Location or city | `location` |
-| Work arrangement | `work_mode` |
-| Experience level | `experience_level` |
-| Skills or job description | `skills`, `description` |
-| Disclosed salary | `salary` |
-
-Rename or map the source's actual column names as needed. Keep salary values in
-a consistent currency; this project does not perform foreign-exchange
-conversion.
+`salary_midpoint_lpa` is supplied by the dataset and should be checked against
+the raw salary fields before treating it as ground truth. Avoid using columns
+derived from salary, such as `salary_tier`, as model inputs. Raw data is
+excluded from Git to avoid committing the full dataset; only an intentionally
+small `data/raw/sample_jobs.csv` may be tracked.
 
 ## Setup
 
