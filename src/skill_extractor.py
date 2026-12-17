@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+import argparse
 import re
+import sys
 from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
 
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.utils.validation import check_is_fitted
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.preprocess import clean_text
 
@@ -213,3 +220,22 @@ def extract_tfidf_skills(
             ]
         )
     return ranked_documents
+
+
+def main() -> None:
+    """Run a small skill-extraction demo from the command line."""
+    parser = argparse.ArgumentParser(
+        description="Extract curated tech skills from job-posting text."
+    )
+    parser.add_argument(
+        "text",
+        nargs="?",
+        default="Python, SQL, AWS, Kubernetes, and machine learning",
+        help="Job description or skills text.",
+    )
+    args = parser.parse_args()
+    print(", ".join(extract_skills(args.text)))
+
+
+if __name__ == "__main__":
+    main()

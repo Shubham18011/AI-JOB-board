@@ -32,6 +32,7 @@ notebooks/
 src/
   preprocess.py        # Available: text and salary preprocessing helpers
   skill_extractor.py   # Available: curated regex and TF-IDF skill extraction
+  data_audit.py        # Available: reproducible dataset audit and quality summary
   train.py             # Planned
   explain.py           # Planned
 app.py                 # Planned
@@ -163,6 +164,18 @@ Run the helpers from the project root. For a quick installation check:
 ```powershell
 .\.venv\Scripts\python.exe -c "from src.preprocess import clean_text, parse_salary_midpoint; print(clean_text('<b>Python</b>')); print(parse_salary_midpoint('8-12 LPA'))"
 ```
+
+## Reproducible data audit
+
+The dataset audit reports row and column counts, missing recommended columns,
+missing values, duplicate rows, and the number of usable disclosed salaries:
+
+```powershell
+.\.venv\Scripts\python.exe src\data_audit.py data\raw\indian_tech_jobs_2026.csv
+```
+
+The tracked `data/raw/sample_jobs.csv` demonstrates the accepted project shape
+without including or redistributing the full Kaggle dataset.
 
 ## Planned modeling and app workflow
 

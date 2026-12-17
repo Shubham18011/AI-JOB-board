@@ -1,0 +1,5 @@
+job_title,location,work_mode,experience_tier,skills_required,job_description,salary_disclosed,salary_midpoint_lpa
+Data Scientist,Bangalore,On-site,Mid (3-5 Yrs),"Python, SQL, Machine Learning","Build predictive models using Python and SQL.",true,18.5
+Machine Learning Engineer,Hyderabad,Hybrid,Senior (6-8 Yrs),"Python, PyTorch, AWS, Kubernetes","Develop and deploy ML services on AWS.",true,24.0
+Data Analyst,Pune,Remote,Junior (0-2 Yrs),"SQL, Excel, Power BI","Create dashboards and analyze business data.",false,0
+Python Developer,Delhi,On-site,Mid (3-5 Yrs),"Python, Django, PostgreSQL","Build REST APIs and backend applications.",true,14.5
